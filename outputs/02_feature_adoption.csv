@@ -1,0 +1,6 @@
+feature,users,adoption_pct,first_week_adoption_pct,avg_days_to_first_use
+dashboard,13000,100.0,100.0,0.0
+automation,2897,22.3,21.3,3.3
+reports,2571,19.8,10.8,6.2
+integrations,1401,10.8,5.9,6.2
+export,1168,9.0,5.0,6.2

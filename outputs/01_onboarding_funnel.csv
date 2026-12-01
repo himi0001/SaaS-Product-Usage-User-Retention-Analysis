@@ -1,0 +1,6 @@
+step,stage,users,drop_off_pct,pct_of_signups
+1,Signed up,13000,,100.0
+2,Verified email,11220,13.7,86.3
+3,Created workspace,9048,19.4,69.6
+4,Created project,6549,27.6,50.4
+5,Invited teammate,3404,48.0,26.2

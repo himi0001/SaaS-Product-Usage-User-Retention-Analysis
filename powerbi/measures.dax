@@ -1,0 +1,43 @@
+-- Create each measure separately (Modeling > New measure).
+
+Signups = COUNTROWS ( dim_users )
+
+Funnel Users =
+SWITCH (
+    SELECTEDVALUE ( dim_funnel_stage[step] ),
+    1, [Signups],
+    2, SUM ( dim_users[email_verified] ),
+    3, SUM ( dim_users[workspace_created] ),
+    4, SUM ( dim_users[project_created] ),
+    5, SUM ( dim_users[teammate_invited] )
+)
+
+Key Feature Adoption % = AVERAGE ( dim_users[adopted_key_feature] )
+
+-- AVERAGE ignores blanks, so users without full follow-up are excluded
+D1 Retention % = AVERAGE ( dim_users[retained_d1] )
+D7 Retention % = AVERAGE ( dim_users[retained_d7] )
+D30 Retention % = AVERAGE ( dim_users[retained_d30] )
+
+Active Users = DISTINCTCOUNT ( fact_activity[user_id] )
+Active Days per User = DIVIDE ( COUNTROWS ( fact_activity ), [Active Users] )
+Feature Users = DISTINCTCOUNT ( fact_feature_usage[user_id] )
+
+-- Use the next three on a visual with dim_date[month] on the axis
+Prior Month Active =
+CALCULATE ( [Active Users], PREVIOUSMONTH ( dim_date[date] ) )
+
+Churned Users =
+VAR PreviousUsers =
+    CALCULATETABLE ( VALUES ( fact_activity[user_id] ), PREVIOUSMONTH ( dim_date[date] ) )
+VAR CurrentUsers = VALUES ( fact_activity[user_id] )
+RETURN
+    COUNTROWS ( EXCEPT ( PreviousUsers, CurrentUsers ) )
+
+Churn % = DIVIDE ( [Churned Users], [Prior Month Active] )
+
+Cohort Retention % =
+DIVIDE (
+    [Active Users],
+    CALCULATE ( [Signups], REMOVEFILTERS ( dim_date ) )
+)
